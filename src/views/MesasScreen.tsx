@@ -22,7 +22,8 @@ const COLUNAS = 3;
  * View: tela "Mapa de atendimento". Só desenha; a lógica vem do ViewModel.
  */
 export function MesasScreen() {
-  const { mesas, carregando, erro, recarregar } = useMesasViewModel();
+  const { mesas, temMais, carregarMais, carregando, erro, recarregar } =
+    useMesasViewModel();
   const insets = useSafeAreaInsets();
 
   // Responsividade: o tamanho do card sai da largura real da tela, então a grade
@@ -75,6 +76,14 @@ export function MesasScreen() {
           ]}
           refreshing={carregando} // puxar a lista para baixo recarrega da API
           onRefresh={recarregar}
+          // Scroll infinito: quando faltar meia tela para o fim, pede mais 20.
+          onEndReached={temMais ? carregarMais : undefined}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            temMais ? (
+              <ActivityIndicator style={styles.rodape} color={cores.primaria} />
+            ) : undefined
+          }
         />
       )}
     </View>
@@ -91,6 +100,9 @@ const styles = StyleSheet.create({
     gap: espacos.sm, // espaço vertical entre as linhas
     backgroundColor: cores.fundo,
     flexGrow: 1,
+  },
+  rodape: {
+    paddingVertical: espacos.lg,
   },
   linhaGrade: {
     gap: espacos.sm, // espaço horizontal entre os cards
